@@ -1,1 +1,77 @@
+openapi: 3.0.0
+info:
+  title: Black Russia - Player Profile API
+  description: |
+    API для получения информации о профиле игрока в игре BLACK RUSSIA.
+    Используется мобильным клиентом и внутренними сервисами.
+  version: 1.0.0
+  contact:
+    name: BlackHub Games Support
+    email: api-support@blackhub.games
 
+servers:
+  - url: https://api.blackrussia.game/v1
+    description: Production сервер
+
+paths:
+  /players/{playerId}/profile:
+    get:
+      summary: Получение профиля игрока
+      description: Возвращает публичную информацию о профиле игрока (уровень, клан, баланс).
+      parameters:
+        - name: playerId
+          in: path
+          required: true
+          description: Уникальный идентификатор игрока
+          schema:
+            type: integer
+            example: 100245
+        - name: Authorization
+          in: header
+          required: true
+          description: Bearer токен для авторизации
+          schema:
+            type: string
+            example: "Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9..."
+      responses:
+        '200':
+          description: Успешный ответ с профилем игрока
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  playerId:
+                    type: integer
+                    example: 100245
+                  nickname:
+                    type: string
+                    example: "Ilya_Player"
+                  level:
+                    type: integer
+                    example: 42
+                  balance:
+                    type: object
+                    properties:
+                      cash:
+                        type: integer
+                        description: Игровая валюта
+                        example: 150000
+                      blackCoins:
+                        type: integer
+                        description: Премиум валюта
+                        example: 50
+                  clan:
+                    type: object
+                    nullable: true
+                    properties:
+                      clanId:
+                        type: integer
+                        example: 505
+                      clanName:
+                        type: string
+                        example: "Black Wolves"
+        '401':
+          description: Ошибка авторизации (неверный или просроченный токен)
+        '404':
+          description: Игрок с таким ID не найден
